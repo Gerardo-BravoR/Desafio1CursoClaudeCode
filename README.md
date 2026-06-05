@@ -19,18 +19,30 @@ API REST de lista de tareas construida con **FastAPI + SQLite** y panel de admin
 ```
 todo_api/
 ├── app/
-│   ├── main.py          # Instancia FastAPI y lifespan
-│   ├── database.py      # Conexión SQLite y funciones CRUD
-│   ├── models.py        # Modelos Pydantic (Create, Update, Response)
+│   ├── main.py                  # Instancia FastAPI y lifespan
+│   ├── database.py              # Conexión SQLite y definición del esquema
+│   ├── models.py                # Modelos Pydantic (Create, Update, Response)
+│   ├── repositories/
+│   │   └── todo_repository.py   # Patrón Repository: todas las operaciones CRUD
 │   └── routes/
-│       └── todos.py     # 5 endpoints REST
+│       └── todos.py             # 5 endpoints REST (delega en el repositorio)
 ├── tests/
-│   ├── conftest.py      # Fixture TestClient con BD temporal
-│   └── test_todos.py    # 19 tests automáticos
-├── streamlit_app.py     # Panel web (se comunica con la API via HTTP)
-├── seed.py              # Script para poblar datos de ejemplo
+│   ├── conftest.py              # Fixture TestClient con BD temporal
+│   └── test_todos.py            # 19 tests automáticos
+├── streamlit_app.py             # Panel web (se comunica con la API via HTTP)
+├── seed.py                      # Script para poblar datos de ejemplo
 └── requirements.txt
 ```
+
+### Capas de la arquitectura
+
+| Capa | Archivo | Responsabilidad |
+|---|---|---|
+| **Entrypoint** | `app/main.py` | Inicializa FastAPI y crea la tabla al arrancar |
+| **Rutas** | `app/routes/todos.py` | Recibe peticiones HTTP y delega en el repositorio |
+| **Repositorio** | `app/repositories/todo_repository.py` | Acceso a datos: `get_all`, `get_by_id`, `create`, `update`, `delete` |
+| **Modelos** | `app/models.py` | Validación de entradas y salidas con Pydantic |
+| **Base de datos** | `app/database.py` | Conexión SQLite y DDL (solo infraestructura, sin lógica de negocio) |
 
 ---
 
